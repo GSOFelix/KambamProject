@@ -2,16 +2,17 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 
 class TokenMiddleware
 {
-    
+
     public function handle(Request $request, Closure $next)
     {
-         $token = $request->bearerToken();
-        
+        $token = $request->bearerToken();
+
         if (!$token) {
             return response()->json([
                 'error' => [
@@ -20,9 +21,9 @@ class TokenMiddleware
                 ]
             ], 401);
         }
-        
+
         $user = User::findByToken($token);
-        
+
         if (!$user) {
             return response()->json([
                 'error' => [
@@ -31,12 +32,12 @@ class TokenMiddleware
                 ]
             ], 401);
         }
-        
+
         // Disponibilizar usuário para o controller
         $request->setUserResolver(function () use ($user) {
             return $user;
         });
-        
+
         return $next($request);
     }
 }
